@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECR-R Assessment | Attachment Patterns</title>
+    <style>
+        :root {
+            /* Earth Tone Theme */
+            --bg-ivory: #fdfcf8;
+            --bg-sand: #f5f2ed;
+            --card-white: #ffffff;
+            --clay: #c17b5e;
+            --clay-dark: #a65d45;
+            --olive: #7d8461;
+            --taupe: #8e8279;
+            --soft-brown: #4a443f;
+            --border-light: #e8e4db;
+            --text-main: #333333;
+            --text-muted: #5c5c5c;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.04);
+            --shadow-md: 0 12px 32px rgba(0,0,0,0.06);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-ivory);
+            background-image: radial-gradient(circle at top right, #fbf7f0, var(--bg-ivory));
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Background Decoration --- */
+        .decor-blob {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.05;
+            pointer-events: none;
+        }
+        .blob-1 { top: -10%; right: -10%; background: var(--clay); }
+        .blob-2 { bottom: -10%; left: -10%; background: var(--olive); }
+
+        /* --- Layout --- */
+        .container {
+            width: min(100% - 32px, 1050px);
+            margin: 0 auto;
+            padding: 40px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 16px 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--soft-brown);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+        }
+
+        .logo svg { width: 18px; height: 18px; stroke: var(--clay); stroke-width: 2.5; }
+        .header-meta { font-size: 11px; color: var(--taupe); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+
+        /* Highly visible clinical notice */
+        .clinical-notice {
+            background: #fff4f0;
+            border-left: 4px solid var(--clay);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--soft-brown);
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        .clinical-notice svg { flex-shrink: 0; color: var(--clay); margin-top: 2px; }
+
+        .nav-links { display: flex; gap: 16px; list-style: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .nav-links li a { color: var(--taupe); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+        .nav-links li a:hover { color: var(--clay); }
+
+        /* --- Global Comps --- */
+        .card {
+            background: var(--card-white);
+            border-radius: 24px;
+            padding: clamp(24px, 5vw, 64px);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+        }
+
+        section { display: none; width: 100%; animation: fadeIn 0.5s ease-out forwards; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Intro --- */
+        .hero-title { font-size: clamp(24px, 5vw, 42px); color: var(--soft-brown); font-weight: 800; line-height: 1.1; margin-bottom: 16px; text-align: center; }
+        .hero-ref { font-size: 13px; color: var(--taupe); font-style: italic; text-align: center; max-width: 700px; margin: 0 auto 40px; }
+        .hero-desc { font-size: clamp(16px, 2vw, 19px); line-height: 1.7; color: var(--text-muted); text-align: center; margin-bottom: 48px; }
+
+        .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+        .feature-box { background: var(--bg-sand); padding: 24px; border-radius: 16px; text-align: left; border: 1px solid var(--border-light); }
+        .feature-box h3 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--soft-brown); margin-bottom: 8px; }
+        .feature-box p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+        /* --- Documentation --- */
+        .doc-section { text-align: left; max-width: 800px; margin: 0 auto; }
+        .doc-title { font-size: 24px; color: var(--soft-brown); font-weight: 800; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--border-light); }
+        .doc-sub { font-size: 18px; color: var(--clay); font-weight: 700; margin: 32px 0 16px; }
+        .doc-text { font-size: 15px; color: var(--text-muted); line-height: 1.8; margin-bottom: 20px; }
+        .doc-list { margin-bottom: 24px; padding-left: 20px; }
+        .doc-list li { font-size: 15px; color: var(--text-muted); line-height: 1.8; margin-bottom: 8px; }
+
+        .norms-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 13px; }
+        .norms-table-wrap { overflow-x: auto; margin-bottom: 24px; }
+        .norms-table th { background: var(--bg-sand); text-align: left; padding: 12px; font-weight: 800; color: var(--soft-brown); border: 1px solid var(--border-light); }
+        .norms-table td { padding: 12px; border: 1px solid var(--border-light); color: var(--text-muted); }
+
+        /* --- Assessment --- */
+        .progress-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--taupe); }
+        .progress-track { height: 6px; background: var(--bg-sand); border-radius: 3px; overflow: hidden; width: 100%; margin-bottom: 40px; }
+        .progress-fill { height: 100%; background: var(--clay); width: 0%; transition: width 0.3s ease; }
+
+        .question-box { text-align: center; position: relative; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .q-tag { font-size: 11px; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 16px; }
+        .q-text { font-size: clamp(20px, 3.5vw, 32px); font-weight: 600; color: var(--soft-brown); line-height: 1.25; margin-bottom: 56px; max-width: 850px; }
+
+        /* --- Likert Components --- */
+        .likert-hint { text-align: center; font-size: 11px; color: var(--taupe); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; font-weight: 600; }
+
+        .likert-desktop { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 850px; margin: 0 auto 12px; }
+        .lk-btn { width: 100%; min-width: 0; aspect-ratio: 1; border-radius: 16px; border: 2px solid var(--border-light); background: var(--card-white); font-size: 20px; font-weight: 700; color: var(--soft-brown); cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
+        .lk-btn:hover { border-color: var(--clay); color: var(--clay); transform: translateY(-2px); }
+        .lk-btn.active { background: var(--clay); border-color: var(--clay); color: #fff; box-shadow: 0 8px 24px rgba(193, 123, 94, 0.3); }
+        
+        .lk-labels { display: grid; grid-template-columns: 1fr 1fr 1fr; font-size: 12px; font-weight: 700; color: var(--taupe); text-transform: uppercase; letter-spacing: 0.05em; width: 100%; max-width: 850px; margin: 0 auto; padding: 0 8px; }
+        .lk-l-c { text-align: center; }
+        .lk-l-r { text-align: right; }
+
+        .mobile-likert-swipe { 
+            display: none; 
+            width: 100%; 
+            max-width: 450px; 
+            margin: 0 auto; 
+            align-items: center; 
+            justify-content: space-between;
+            background: var(--bg-sand);
+            padding: 24px 16px;
+            border-radius: 24px;
+            border: 1px solid var(--border-light);
+            touch-action: pan-y;
+            outline: none;
+        }
+        
+        .swipe-arrow { 
+            background: var(--card-white); 
+            border: 1px solid var(--border-light); 
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer; 
+            color: var(--soft-brown); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .swipe-arrow:hover:not(:disabled) { transform: scale(1.1); color: var(--clay); border-color: var(--clay); }
+        .swipe-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .swipe-value-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 16px;
+        }
+        .mobile-selected-number {
+            width: 72px;
+            height: 72px;
+            background: var(--bg-sand);
+            color: var(--taupe);
+            border: 2px dashed var(--border-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+        .mobile-selected-number.selected {
+            background: var(--clay);
+            color: #fff;
+            border: 2px solid var(--clay);
+            box-shadow: 0 8px 24px rgba(193, 123, 94, 0.3);
+            transform: scale(1.1);
+        }
+        .mobile-selected-label { font-size: 15px; font-weight: 700; color: var(--clay); text-transform: uppercase; text-align: center; min-height: 20px; letter-spacing: 0.05em; }
+
+        @media (max-width: 900px) {
+            .likert-desktop, .lk-labels, .likert-hint { display: none; }
+            .mobile-likert-swipe { display: flex; }
+            .question-box { min-height: 380px; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        .assessment-nav { display: flex; justify-content: center; gap: 16px; margin-top: 40px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 32px; border-radius: 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: var(--transition); border: none; font-family: inherit; }
+        .btn-primary { background: var(--clay); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--clay-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(193, 123, 94, 0.2); }
+        .btn-secondary { background: var(--bg-sand); color: var(--soft-brown); border: 1px solid var(--border-light); }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .results-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px; }
+        .res-card { background: var(--bg-sand); padding: 32px; border-radius: 20px; text-align: center; }
+        .res-subtitle { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--taupe); letter-spacing: 0.1em; margin-bottom: 8px; }
+        .res-score { font-size: 56px; font-weight: 800; color: var(--clay); margin: 8px 0; }
+        .meter-bg { height: 8px; background: #e0d9cc; border-radius: 4px; margin: 16px 0; overflow: hidden; }
+        .meter-val { height: 100%; background: var(--clay); width: 0; transition: width 1s ease-out; }
+        .res-legend { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--taupe); }
+
+        .map-section { margin-top: 48px; text-align: center; }
+        .map-frame { width: min(100%, 500px); aspect-ratio: 1; margin: 32px auto; background: #fff; border: 1px solid var(--border-light); border-radius: 24px; position: relative; padding: 24px; box-shadow: var(--shadow-sm); }
+        .axis-name { position: absolute; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--soft-brown); }
+        .axis-v { top: -20px; left: 50%; transform: translateX(-50%); }
+        .axis-h { right: -50px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+        .quad-label { position: absolute; font-size: 10px; font-weight: 700; color: var(--taupe); text-transform: uppercase; letter-spacing: 0.08em; width: 100px; text-align: center; pointer-events: none; }
+        .ql-tl { top: 18%; left: 18%; } .ql-tr { top: 18%; right: 18%; } .ql-bl { bottom: 18%; left: 18%; } .ql-br { bottom: 18%; right: 18%; }
+        .map-svg { width: 100%; height: 100%; overflow: visible; }
+        .map-area { fill-opacity: 0.05; }
+        .user-dot { fill: var(--clay); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .user-pulse { fill: var(--clay); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { r: 3; opacity: 0.8; } 100% { r: 12; opacity: 0; } }
+
+        .interpretation-box { background: var(--soft-brown); color: #fff; padding: clamp(32px, 6vw, 64px); border-radius: 24px; margin-top: 40px; text-align: center; }
+        .inter-title { font-size: clamp(24px, 4vw, 32px); font-weight: 800; margin-bottom: 20px; color: #fff; }
+        .inter-text { font-size: clamp(15px, 2vw, 17px); line-height: 1.8; opacity: 0.95; max-width: 800px; margin: 0 auto; }
+        .disclaimer-box { margin-top: 56px; padding: 32px; background: rgba(0,0,0,0.03); border-radius: 16px; font-size: 13px; color: var(--taupe); text-align: center; font-style: italic; }
+        .res-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 48px; }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+        .shake { animation: shake 0.4s both; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+        @media (max-width: 600px) {
+            .hero-title { font-size: 26px; }
+            .card { padding: 32px 16px; border-radius: 20px; }
+            .assessment-nav { flex-direction: column; width: 100%; }
+            .btn { width: 100%; padding: 16px; }
+            .axis-h { display: none; }
+            .norms-table { font-size: 11px; }
+            .norms-table th, .norms-table td { padding: 8px; }
+        }
+
+        @media print {
+            .decor-blob, header, .progress-track, .progress-header, .assessment-nav, .res-actions { display: none !important; }
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #ddd; }
+            .interpretation-box { background: #eee; color: #333; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="decor-blob blob-1"></div>
+<div class="decor-blob blob-2"></div>
+
+<div class="container">
+    <header>
+        <div class="logo" onclick="switchSection('intro')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+            ECR-R Assessment
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="switchSection('intro')">Intro</a></li>
+            <li><a onclick="switchSection('about')">Reference from Research</a></li>
+        </ul>
+    </header>
+
+    <!-- INTRO SECTION -->
+    <section id="intro" class="active">
+        <h1 class="hero-title">Adult Attachment Styles (ECR-R)</h1>
+        <p class="hero-ref">Based on the revised inventory by Fraley, Waller, & Brennan (2000).</p>
+        
+        <div class="card">
+            <div class="clinical-notice">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>This is a reflective attachment-style screening tool, not a clinical diagnosis.</span>
+            </div>
+            <p class="hero-desc">
+                The Experiences in Close Relationships-Revised (ECR-R) is a widely used scientific measure designed to assess individual differences with respect to <strong>attachment-related anxiety</strong> and <strong>attachment-related avoidance</strong>.
+            </p>
+            
+            <div class="feature-grid">
+                <div class="feature-box">
+                    <h3>Attachment Anxiety</h3>
+                    <p>The extent to which one is insecure about the availability and responsiveness of romantic partners.</p>
+                </div>
+                <div class="feature-box">
+                    <h3>Attachment Avoidance</h3>
+                    <p>The extent to which one is uncomfortable being emotionally close to or depending on others.</p>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn btn-primary" onclick="showConsent()">Begin Assessment</button>
+                <div style="margin-top: 16px;">
+                    <a onclick="switchSection('about')" style="color: var(--taupe); font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer;">Learn more about the research</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONSENT / PRE-START SECTION -->
+    <section id="consent">
+        <h1 class="hero-title">Before You Start</h1>
+        <div class="card" style="max-width: 700px; margin: 0 auto; text-align: center;">
+            <p class="hero-desc" style="text-align: left; margin-bottom: 24px;">
+                Just a quick note: this test is for self-reflection and learning only. It is not a diagnosis.
+            </p>
+            <p class="hero-desc" style="text-align: left; margin-bottom: 24px;">
+                Attachment research is still developing, so it is always a good idea to check newer research and different sources if you want a fuller understanding.
+            </p>
+            <p class="hero-desc" style="text-align: left; margin-bottom: 40px;">
+                Your result is only a starting point to help you think about your patterns, not a fixed label.
+            </p>
+            <button class="btn btn-primary" onclick="startAssessment()">I Understand</button>
+        </div>
+    </section>
+
+    <!-- ABOUT / REFERENCE SECTION -->
+    <section id="about">
+        <div class="card doc-section">
+            <div class="clinical-notice" style="margin-bottom: 32px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>This is a reflective attachment-style screening tool, not a clinical diagnosis.</span>
+            </div>
+            <h1 class="doc-title">Reference from Research</h1>
+            <p class="doc-text">
+                The Experiences in Close Relationships-Revised (ECR-R) is a 36-item questionnaire developed at the University of Illinois. It assesses two fundamental dimensions of adult attachment.
+            </p>
+
+            <h2 class="doc-sub">Two-Dimensional Model</h2>
+            <p class="doc-text">
+                Research suggests that adult attachment is best modeled as a combination of two continuous dimensions rather than categorical styles:
+            </p>
+            <ul class="doc-list">
+                <li><strong>Anxiety:</strong> Fear of rejection and abandonment. High scores reflect "hyperactivating" strategies.</li>
+                <li><strong>Avoidance:</strong> Discomfort with intimacy. High scores reflect "deactivating" strategies.</li>
+            </ul>
+
+            <h2 class="doc-sub">Reference Norms Comparison</h2>
+            <p class="doc-text">Based on a sample of over 17,000 participants (Fraley et al.):</p>
+            <div class="norms-table-wrap">
+                <table class="norms-table">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Mean Avoidance (SD)</th>
+                            <th>Mean Anxiety (SD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Full Sample</td><td>2.92 (1.19)</td><td>3.56 (1.12)</td></tr>
+                        <tr><td>Married</td><td>2.86 (1.26)</td><td>3.26 (1.15)</td></tr>
+                        <tr><td>Single</td><td>2.94 (1.17)</td><td>3.64 (1.10)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="doc-sub">Categories vs. Dimensions</h2>
+            <p class="doc-text">
+                R. Chris Fraley strongly recommends analyzing attachment as <strong>continuous dimensions</strong> (Anxiety and Avoidance) rather than discrete categories (e.g., "Secure" or "Dismissive"). Variation in attachment is a matter of degree, and modeling it with dimensions provides greater precision and statistical power.
+            </p>
+            <p class="doc-text">
+                While we provide quadrant-based interpretations for educational clarity, your results are best understood as coordinates in a spectrum.
+            </p>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-secondary" onclick="switchSection('intro')">Back</button>
+                <button class="btn btn-primary" onclick="showConsent()">Begin Test</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ASSESSMENT SECTION -->
+    <section id="assessment">
+        <div class="progress-header">
+            <span id="progress-indicator">Question 1 of 36</span>
+            <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+
+        <div class="card" id="q-card">
+            <div class="question-box">
+                <span class="q-tag" id="q-id-display">Question 1</span>
+                <p class="q-text" id="q-content">I'm afraid that I will lose my partner's love.</p>
+                
+                <div class="likert-hint">Select a response from 1 to 7</div>
+                <div class="likert-desktop">
+                    <button class="lk-btn" onclick="setAnswer(1)" data-val="1">1</button>
+                    <button class="lk-btn" onclick="setAnswer(2)" data-val="2">2</button>
+                    <button class="lk-btn" onclick="setAnswer(3)" data-val="3">3</button>
+                    <button class="lk-btn" onclick="setAnswer(4)" data-val="4">4</button>
+                    <button class="lk-btn" onclick="setAnswer(5)" data-val="5">5</button>
+                    <button class="lk-btn" onclick="setAnswer(6)" data-val="6">6</button>
+                    <button class="lk-btn" onclick="setAnswer(7)" data-val="7">7</button>
+                </div>
+                <div class="lk-labels">
+                    <span>Strongly Disagree</span>
+                    <span class="lk-l-c">Neutral</span>
+                    <span class="lk-l-r">Strongly Agree</span>
+                </div>
+
+                <div class="mobile-likert-swipe" tabindex="0" aria-label="Swipe selector">
+                    <button class="swipe-arrow left" id="slide-prev" type="button">‹</button>
+                    <div class="swipe-value-display">
+                        <div class="mobile-selected-number" id="mobile-selected-number" onclick="selectAnswer(answers[currentIdx]||4)" style="cursor:pointer;">4</div>
+                        <div class="mobile-selected-label" id="mobile-selected-label">Neutral</div>
+                    </div>
+                    <button class="swipe-arrow right" id="slide-next" type="button">›</button>
+                </div>
+                <div class="sr-only" id="aria-score-status">Current score selected: 4, Neutral</div>
+            </div>
+        </div>
+
+        <div class="assessment-nav">
+            <button class="btn btn-secondary" id="btn-back" onclick="prevQuestion()" disabled>Previous</button>
+            <button class="btn btn-primary" id="btn-cont" onclick="nextQuestion()">Next Question</button>
+        </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section id="results">
+        <h1 class="hero-title">Your Attachment Profile</h1>
+        <div class="results-overview">
+            <div class="res-card">
+                <span class="res-subtitle">Attachment-related Anxiety</span>
+                <div class="res-score" id="res-anx-val">0.00</div>
+                <div class="meter-bg"><div id="meter-anx" class="meter-val"></div></div>
+                <div class="res-legend"><span>LOW</span><span>MODERATE</span><span>HIGH</span></div>
+            </div>
+            <div class="res-card">
+                <span class="res-subtitle" style="color: var(--olive);">Attachment-related Avoidance</span>
+                <div class="res-score" id="res-avo-val" style="color: var(--olive);">0.00</div>
+                <div class="meter-bg"><div id="meter-avo" class="meter-val" style="background: var(--olive);"></div></div>
+                <div class="res-legend"><span>LOW</span><span>MODERATE</span><span>HIGH</span></div>
+            </div>
+        </div>
+
+        <div class="map-section">
+            <h2 style="font-weight: 800; color: var(--soft-brown); font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Dimensional Visualization</h2>
+            <div class="map-frame">
+                <span class="axis-name axis-v">Anxiety</span><span class="axis-name axis-h">Avoidance</span>
+                <div class="quad-label ql-tl">Fearful-Avoidant</div><div class="quad-label ql-tr">Anxious-Preoccupied</div>
+                <div class="quad-label ql-bl">Dismissing-Avoidant</div><div class="quad-label ql-br">Secure</div>
+                <svg class="map-svg" viewBox="0 0 100 100">
+                    <rect class="map-area" x="0" y="0" width="50" height="50" fill="var(--clay)"></rect>
+                    <rect class="map-area" x="50" y="0" width="50" height="50" fill="#a65d45"></rect>
+                    <rect class="map-area" x="0" y="50" width="50" height="50" fill="#8e8279"></rect>
+                    <rect class="map-area" x="50" y="50" width="50" height="50" fill="var(--olive)"></rect>
+                    <line x1="50" y1="0" x2="50" y2="100" stroke="var(--border-light)" stroke-width="0.5"></line>
+                    <line x1="0" y1="50" x2="100" y2="50" stroke="var(--border-light)" stroke-width="0.5"></line>
+                    <circle id="map-pulse" cx="50" cy="50" r="3" class="user-pulse"></circle>
+                    <circle id="map-dot" cx="50" cy="50" r="3" class="user-dot"></circle>
+                </svg>
+            </div>
+        </div>
+
+        <div class="interpretation-box">
+            <h2 class="inter-title" id="inter-title">Interpretation</h2>
+            <div class="inter-text" id="inter-desc">Loading analysis...</div>
+        </div>
+
+        <div class="card" style="margin-top: 24px; text-align: left; padding: 32px;">
+            <h3 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--soft-brown); margin-bottom: 16px;">How do I compare?</h3>
+            <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
+                Average scores in a normative sample: <strong>Anxiety: 3.56</strong>, <strong>Avoidance: 2.92</strong>.
+            </p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 150px; padding: 16px; background: var(--bg-sand); border-radius: 12px;">
+                    <strong style="display: block; font-size: 10px; color: var(--taupe); text-transform: uppercase;">Avg Anxiety</strong>
+                    <span style="font-size: 18px; font-weight: 800; color: var(--clay);">3.56</span>
+                </div>
+                <div style="flex: 1; min-width: 150px; padding: 16px; background: var(--bg-sand); border-radius: 12px;">
+                    <strong style="display: block; font-size: 10px; color: var(--taupe); text-transform: uppercase;">Avg Avoidance</strong>
+                    <span style="font-size: 18px; font-weight: 800; color: var(--olive);">2.92</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer-box">
+            This tool is for educational purposes and is not a clinical diagnosis.
+            <div style="margin-top: 16px; font-style: normal; font-size: 11px;">
+                <strong>References:</strong> Fraley, R. C., Waller, N. G., & Brennan, K. A. (2000). An item-response theory analysis of self-report measures of adult attachment. Journal of Personality and Social Psychology, 78, 350-365.
+            </div>
+        </div>
+
+        <div class="res-actions">
+            <button class="btn btn-secondary" onclick="window.print()">Print</button>
+            <button class="btn btn-primary" onclick="restart()">Retake</button>
+        </div>
+    </section>
+</div>
+
+<script>
+    const questions = [
+        { id: 1, text: "I'm afraid that I will lose my partner's love.", dim: 'anx', rev: false },
+        { id: 2, text: "I often worry that my partner will not want to stay with me.", dim: 'anx', rev: false },
+        { id: 3, text: "I often worry that my partner doesn't really love me.", dim: 'anx', rev: false },
+        { id: 4, text: "I worry that romantic partners won’t care about me as much as I care about them.", dim: 'anx', rev: false },
+        { id: 5, text: "I often wish that my partner's feelings for me were as strong as my feelings for him or her.", dim: 'anx', rev: false },
+        { id: 6, text: "I worry a lot about my relationships.", dim: 'anx', rev: false },
+        { id: 7, text: "When my partner is out of sight, I worry that he or she might become interested in someone else.", dim: 'anx', rev: false },
+        { id: 8, text: "When I show my feelings for romantic partners, I'm afraid they will not feel the same about me.", dim: 'anx', rev: false },
+        { id: 9, text: "I rarely worry about my partner leaving me.", dim: 'anx', rev: true },
+        { id: 10, text: "My romantic partner makes me doubt myself.", dim: 'anx', rev: false },
+        { id: 11, text: "I do not often worry about being abandoned.", dim: 'anx', rev: true },
+        { id: 12, text: "I find that my partner(s) don't want to get as close as I would like.", dim: 'anx', rev: false },
+        { id: 13, text: "Sometimes romantic partners change their feelings about me for no apparent reason.", dim: 'anx', rev: false },
+        { id: 14, text: "My desire to be very close sometimes scares people away.", dim: 'anx', rev: false },
+        { id: 15, text: "I'm afraid that once a romantic partner gets to know me, he or she won't like who I really am.", dim: 'anx', rev: false },
+        { id: 16, text: "It makes me mad that I don't get the affection and support I need from my partner.", dim: 'anx', rev: false },
+        { id: 17, text: "I worry that I won't measure up to other people.", dim: 'anx', rev: false },
+        { id: 18, text: "My partner only seems to notice me when I’m angry.", dim: 'anx', rev: false },
+        { id: 19, text: "I prefer not to show a partner how I feel deep down.", dim: 'avo', rev: false },
+        { id: 20, text: "I feel comfortable sharing my private thoughts and feelings with my partner.", dim: 'avo', rev: true },
+        { id: 21, text: "I find it difficult to allow myself to depend on romantic partners.", dim: 'avo', rev: false },
+        { id: 22, text: "I am very comfortable being close to romantic partners.", dim: 'avo', rev: true },
+        { id: 23, text: "I don't feel comfortable opening up to romantic partners.", dim: 'avo', rev: false },
+        { id: 24, text: "I prefer not to be too close to romantic partners.", dim: 'avo', rev: false },
+        { id: 25, text: "I get uncomfortable when a romantic partner wants to be very close.", dim: 'avo', rev: false },
+        { id: 26, text: "I find it relatively easy to get close to my partner.", dim: 'avo', rev: true },
+        { id: 27, text: "It's not difficult for me to get close to my partner.", dim: 'avo', rev: true },
+        { id: 28, text: "I usually discuss my problems and concerns with my partner.", dim: 'avo', rev: true },
+        { id: 29, text: "It helps to turn to my romantic partner in times of need.", dim: 'avo', rev: true },
+        { id: 30, text: "I tell my partner just about everything.", dim: 'avo', rev: true },
+        { id: 31, text: "I talk things over with my partner.", dim: 'avo', rev: true },
+        { id: 32, text: "I am nervous when partners get too close to me.", dim: 'avo', rev: false },
+        { id: 33, text: "I feel comfortable depending on romantic partners.", dim: 'avo', rev: true },
+        { id: 34, text: "I find it easy to depend on romantic partners.", dim: 'avo', rev: true },
+        { id: 35, text: "It's easy for me to be affectionate with my partner.", dim: 'avo', rev: true },
+        { id: 36, text: "My partner really understands me and my needs.", dim: 'avo', rev: true },
+    ];
+
+    const labels = ["Strongly Disagree", "Disagree", "Slightly Disagree", "Neutral", "Slightly Agree", "Agree", "Strongly Agree"];
+    let currentIdx = 0;
+    let answers = new Array(36).fill(null);
+    let tStartX = 0; 
+    let tEndX = 0;
+
+    const mobileNum = document.getElementById('mobile-selected-number');
+    const mobileLabel = document.getElementById('mobile-selected-label');
+    const slidePrevBtn = document.getElementById('slide-prev');
+    const slideNextBtn = document.getElementById('slide-next');
+
+    // --- Core Logic ---
+    function selectAnswer(val) { 
+        answers[currentIdx] = Number(val); 
+        updateUI(); 
+    }
+    window.setAnswer = selectAnswer;
+
+    function handleSwipe() {
+        const diff = tStartX - tEndX;
+        if (Math.abs(diff) < 30) return;
+        let cur = answers[currentIdx] || 4;
+        if (diff > 0) {
+            selectAnswer(Math.min(7, cur + 1));
+        } else {
+            selectAnswer(Math.max(1, cur - 1));
+        }
+    }
+
+    function updateUI() {
+        const val = answers[currentIdx] || 4;
+        document.querySelectorAll('.lk-btn').forEach(b => {
+            b.classList.remove('active');
+            if (parseInt(b.getAttribute('data-val')) === answers[currentIdx]) b.classList.add('active');
+        });
+        
+        if (mobileNum) {
+            mobileNum.innerText = val;
+            if (answers[currentIdx] !== null) {
+                mobileNum.classList.add('selected');
+            } else {
+                mobileNum.classList.remove('selected');
+            }
+        }
+        if (mobileLabel) mobileLabel.innerText = labels[val - 1];
+        if (slidePrevBtn) slidePrevBtn.disabled = val === 1;
+        if (slideNextBtn) slideNextBtn.disabled = val === 7;
+        
+        const aria = document.getElementById('aria-score-status');
+        if (aria) aria.innerText = `Selected: ${val}, ${labels[val-1]}`;
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const swipeArea = document.querySelector('.mobile-likert-swipe');
+        if (swipeArea) {
+            swipeArea.addEventListener('touchstart', e => {
+                tStartX = e.touches[0].clientX;
+            }, {passive: true});
+            
+            swipeArea.addEventListener('touchend', e => {
+                tEndX = e.changedTouches[0].clientX;
+                handleSwipe();
+            }, {passive: true});
+        }
+
+        if (slidePrevBtn) {
+            slidePrevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let cur = answers[currentIdx] || 4;
+                selectAnswer(Math.max(1, cur - 1));
+            });
+        }
+        
+        if (slideNextBtn) {
+            slideNextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let cur = answers[currentIdx] || 4;
+                selectAnswer(Math.min(7, cur + 1));
+            });
+        }
+    });
+
+    function switchSection(target) {
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        const targetEl = document.getElementById(target);
+        if (targetEl) targetEl.classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function showConsent() {
+        switchSection('consent');
+    }
+
+    function startAssessment() { 
+        currentIdx = 0; 
+        answers.fill(null); 
+        switchSection('assessment'); 
+        renderQ(); 
+    }
+    function renderQ() {
+        const q = questions[currentIdx];
+        document.getElementById('q-id-display').innerText = `Question ${q.id}`;
+        document.getElementById('q-content').innerText = q.text;
+        const p = Math.round(((currentIdx + 1) / 36) * 100);
+        document.getElementById('progress-indicator').innerText = `Question ${currentIdx+1} of 36`;
+        document.getElementById('progress-pct').innerText = `${p}%`;
+        document.getElementById('progress-fill').style.width = `${p}%`;
+        document.getElementById('btn-back').disabled = currentIdx === 0;
+        document.getElementById('btn-cont').innerText = currentIdx === 35 ? "Results" : "Next";
+        updateUI();
+    }
+
+    function nextQuestion() {
+        if (answers[currentIdx] === null) {
+            // Auto-assign 4 (Neutral) as the default if user clicks Next without interaction
+            selectAnswer(4);
+        }
+        if (currentIdx < 35) { currentIdx++; renderQ(); } else { calculate(); }
+    }
+
+    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQ(); } }
+
+    function calculate() {
+        let anx = 0; let avo = 0;
+        questions.forEach((q, i) => {
+            let s = answers[i]; if (q.rev) s = 8 - s;
+            if (q.dim === 'anx') anx += s; else avo += s;
+        });
+        showResults(anx / 18, avo / 18);
+    }
+
+    function showResults(anx, avo) {
+        switchSection('results');
+        document.getElementById('res-anx-val').innerText = anx.toFixed(2);
+        document.getElementById('res-avo-val').innerText = avo.toFixed(2);
+        setTimeout(() => {
+            document.getElementById('meter-anx').style.width = `${((anx-1)/6)*100}%`;
+            document.getElementById('meter-avo').style.width = `${((avo-1)/6)*100}%`;
+        }, 300);
+        const mX = ((avo-1)/6)*100; const mY = 100 - (((anx-1)/6)*100);
+        document.getElementById('map-dot').setAttribute('cx', mX);
+        document.getElementById('map-dot').setAttribute('cy', mY);
+        document.getElementById('map-pulse').setAttribute('cx', mX);
+        document.getElementById('map-pulse').setAttribute('cy', mY);
+
+        const title = document.getElementById('inter-title');
+        const desc = document.getElementById('inter-desc');
+        const mid = 4.0;
+        if (anx < mid && avo < mid) {
+            title.innerText = "Secure Pattern";
+            desc.innerHTML = `Low anxiety and avoidance. Reflects comfort with closeness and security about partner responsiveness.`;
+        } else if (anx >= mid && avo < mid) {
+            title.innerText = "Anxious-Preoccupied";
+            desc.innerHTML = `High anxiety, low avoidance. Characterized by <strong>hyperactivating strategies</strong>—a strong desire for extreme closeness and fear of abandonment.`;
+        } else if (anx < mid && avo >= mid) {
+            title.innerText = "Dismissing-Avoidant";
+            desc.innerHTML = `Low anxiety, high avoidance. Reflects <strong>deactivating strategies</strong>—maintaining emotional distance and emphasizing self-reliance.`;
+        } else {
+            title.innerText = "Fearful-Avoidant";
+            desc.innerHTML = `High anxiety and avoidance. A conflictual state of desiring closeness while fearing intimacy.`;
+        }
+    }
+
+    function restart() { if (confirm("Restart?")) showConsent(); }
+</script>
+</body>
+</html>
